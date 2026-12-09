@@ -6,3 +6,4 @@ uvicorn>=0.29
 python-multipart>=0.0.9  # the brain: uploading reports
 pypdf>=4          # Resolve: reading PDF reports
 python-docx>=1.1  # Resolve: reading Word reports
+mcp>=2.3,<3       # MCP mode: Paradox as tools in Claude Desktop, Cursor, VS Code

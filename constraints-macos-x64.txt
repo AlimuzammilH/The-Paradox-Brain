@@ -1,0 +1,8 @@
+# Intel Macs: PyTorch's last build for them is 2.2.2, so the libraries around it are held at versions that still work with it.
+torch==2.2.2
+numpy<2
+scipy<1.14
+scikit-learn<1.6
+transformers>=4.41,<4.46
+sentence-transformers>=3.0,<3.5
+huggingface_hub<1.0

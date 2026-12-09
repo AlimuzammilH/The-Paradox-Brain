@@ -8,8 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 
-BRAIN=0
+BRAIN=0; MCP=""
 if [ "${1:-}" = "--brain" ]; then BRAIN=1; shift; fi
+if [ "${1:-}" = "--mcp-setup" ]; then MCP=setup; shift; fi
 
 # Which compiled build fits this machine.
 case "$(uname -s)-$(uname -m)" in
@@ -59,12 +60,16 @@ if [ ! -x .venv/bin/python ]; then
   "$UV" venv --python 3.12 .venv -q
   if [ "$(uname -s)" = "Darwin" ]; then "$UV" pip install --python .venv/bin/python -q torch
   else "$UV" pip install --python .venv/bin/python -q torch --index-url https://download.pytorch.org/whl/cpu; fi
-  "$UV" pip install --python .venv/bin/python -q -r requirements.txt
+  # Intel Macs: PyTorch's last build for them is 2.2.2, so the libraries around it are held back
+  if [ "$PLAT" = macos-x64 ]; then "$UV" pip install --python .venv/bin/python -q -r requirements.txt -c constraints-macos-x64.txt
+  else "$UV" pip install --python .venv/bin/python -q -r requirements.txt; fi
 fi
 
 export PYTHONPATH="$ROOT/bin/$PLAT" PYTHONIOENCODING=utf-8
 export HF_HOME="$ROOT/models" PARADOX_HOME="$ROOT/data" PARADOX_UI="$ROOT/ui/dist/index.html"
-if [ "$BRAIN" = 1 ]; then
+if [ "$MCP" = setup ]; then
+  exec .venv/bin/python launch/mcp_config.py
+elif [ "$BRAIN" = 1 ]; then
   echo "Starting the brain at http://localhost:8100 (close this window to stop)"
   ( sleep 6; if command -v open >/dev/null; then open http://localhost:8100; elif command -v xdg-open >/dev/null; then xdg-open http://localhost:8100 >/dev/null 2>&1; fi ) &
   exec .venv/bin/python -m uvicorn paradox.api:app --port 8100

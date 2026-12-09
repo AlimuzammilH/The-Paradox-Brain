@@ -1,7 +1,7 @@
 # Sets up Paradox on Windows the first time, then starts it.
 # Everything it downloads (a private Python, the libraries, the judging models) stays inside this folder,
 # so deleting the folder removes all of it and nothing piles up on C:. Only Ollama, if you use it, is installed system-wide.
-param([switch]$Brain)
+param([switch]$Brain, [switch]$McpSetup)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $root = $PWD.Path
@@ -60,7 +60,9 @@ $env:PYTHONIOENCODING = "utf-8"
 $env:HF_HOME = Join-Path $root "models"
 $env:PARADOX_HOME = Join-Path $root "data"
 $env:PARADOX_UI = Join-Path $root "ui\dist\index.html"
-if ($Brain) {
+if ($McpSetup) {
+    .\.venv\Scripts\python launch\mcp_config.py
+} elseif ($Brain) {
     Write-Host "Starting the brain at http://localhost:8100 (close this window to stop)"
     Start-Job { Start-Sleep 6; Start-Process "http://localhost:8100" } | Out-Null
     .\.venv\Scripts\python -m uvicorn paradox.api:app --port 8100
