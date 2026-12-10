@@ -100,8 +100,9 @@ Paradox can run as an MCP server, so the assistant you already use can call it w
 | `paradox_answer` | a hard question in, Paradox's answer out |
 | `paradox_resolve` | two or more claims in: different conditions, genuine contradiction, or not enough information |
 | `paradox_resolve_reports` | two report files on your computer (PDF, Word, .txt, .md) in: every clash between them, resolved |
+| `paradox_result` | a job id in: the result once the thinking is done |
 
-Paradox still thinks with the model set in `.env`, your own key or your own local model, and hands the finished answer back to the assistant. A full answer takes several minutes; the tool reports each phase as it goes.
+Paradox still thinks with the model set in `.env`, your own key or your own local model, and hands the finished answer back to the assistant. A full answer takes several minutes, longer than assistants wait for one tool call, so each tool comes back within about 45 seconds: with the result if it's ready, otherwise with a job id, and the assistant calls `paradox_result` until the answer is in. It reports each phase as it goes.
 
 ### The brain
 
@@ -207,7 +208,7 @@ One answer takes about ten model calls, a few more when a check sends a step bac
 - Will not pretend to care
 - It knows only what the language model under it knows. The structure keeps it honest, not omniscient. The fact check catches false claims Wikipedia clearly contradicts, nothing more.
 - English only for now. The checks (the NLI model, the phrase checks, English Wikipedia) are built for English.
-- In MCP mode a full answer takes minutes. Some clients give up on slow tools; if yours does, raise its tool timeout.
+- In MCP mode the assistant has to keep asking for the result while Paradox thinks. Claude does this on its own; if another assistant stops after the first reply, ask it to call `paradox_result` with the job id.
 
 ## What's next
 
